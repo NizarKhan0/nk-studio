@@ -1,0 +1,19 @@
+# Decision register
+## Approved discovery
+D01 NK Studio / nkstudio.my preferred (purchase not verified). D02 All-in-One AI Creative & Marketing Studio. D03 Six studios + Copilot. D04 Hybrid chat/studio. D05 Personal first, SaaS ready. D06 Controlled Copilot and editable memory. D07 Smart routing/manual override. D08 AI-first lightweight editing. D09 Unified workspace/Quick Create. D10 Controlled campaign production. D11 Wallet/cost intelligence/SaaS-ready billing. D12 Complete blueprint/progressive development.
+
+## Approved technical decisions (WP-00A freeze)
+- **T01 Stack & runtime:** Preserve existing Laravel 13.45, Livewire 4, Flux UI, Tailwind v4 and Vite Plus scaffold. Standardize PHP 8.4 and Node 24 across docs and planned CI (`.github/workflows/tests.yml` updated in WP-01).
+- **T02 Database environment:** Use dedicated isolated local MySQL 8.2 development and testing databases only; never touch owner data. SQLite alone is insufficient for concurrency, row-lock and FK verification.
+- **T03 WP-01 auth & account safety:** Disable public self-registration and user self-deletion in WP-01. Provision owner account via CLI bootstrap without default credentials; invited users redeem single-use hashed expiring tokens and require email verification.
+- **T04 Schema hardening:** Enforce composite workspace FKs on linked/child records, nullable `assets.current_version_id` with same-asset version integrity, MySQL `CHECK` constraints on non-negative wallet balances, unique `generations.quote_id` replay protection, immutable quote `input_hash`, and provider reconciliation fields.
+- **T05 Money & credit accounting:** Store user wallet balances and ledger deltas as integer credits (`BIGINT`) and provider costs as integer micro-USD (`BIGINT`, 1 USD = 1,000,000 micro-units) with currency code; never float. Keep provider cost strictly separate from user credits.
+- **T06 Provider secrets:** Load provider API credentials from server `.env` only for V1.0; never store raw provider secrets in database, jobs, logs or client responses.
+- **T07 Feature flags:** Use config-based feature flags (`config/features.php`) keeping all studios and unfinished actions disabled until each gate is accepted (admin/DB overrides added in WP-09).
+- **T08 Copilot spend control:** Use a workspace-bounded Copilot text allowance for conversational chat turns; require explicit per-quote approval for all paid generation outside the allowance (all studios, media, web, campaign or over-cap text).
+- **T09 Queue & execution model:** Enable `after_commit = true` on the database queue and split async provider calls into short-lived submit and reconcile jobs; never blindly retry `unknown` provider submissions.
+- **T10 Preview isolation:** Render generated web previews in an opaque `srcdoc` sandbox (`sandbox="allow-scripts"`, no `allow-same-origin`, strict CSP) locally and on a dedicated separate preview origin in production.
+- **T11 G01 Quick Create scope:** At G01 (WP-01), Quick Create covers manual notes, briefs and reference uploads saved to My Creations; AI-powered creation activates progressively at WP-03+.
+
+## Deferred / blockers
+Verify exact provider endpoints, model IDs, capabilities, webhook signatures, live pricing, API credentials and authorized test budget before G02 (WP-02). Select Storyboard PDF export engine before WP-07. Verify overlay/trim/audio/merge feasibility (`ffmpeg`) separately; excluded from core V1.0 gates. Pending owner decisions before beta/SaaS: hosting/domain purchase and production preview origin; workspace quotas, retention, privacy/legal terms and moderation policy; commercial pricing, credit expiry, failed-output commercial policy, refunds, tax, payment gateway and subscriptions; numeric performance targets. Public signup and payments remain disabled until separate owner approval. OpenRouter remains optional, not required for initial live gate.
