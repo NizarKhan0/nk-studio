@@ -161,7 +161,8 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Public registration is intentionally disabled (DECISIONS T03).
+        // Accounts are created exclusively via `nk:create-owner` or expiring invitations.
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

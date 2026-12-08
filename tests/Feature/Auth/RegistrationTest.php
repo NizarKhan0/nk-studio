@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -10,32 +11,23 @@ class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
+    public function test_public_registration_feature_is_disabled(): void
     {
-        parent::setUp();
-
-        $this->skipUnlessFortifyHas(Features::registration());
+        $this->assertFalse(Features::enabled(Features::registration()));
     }
 
-    public function test_registration_screen_can_be_rendered(): void
+    public function test_public_registration_routes_are_blocked(): void
     {
-        $response = $this->get(route('register'));
+        $this->get('/register')->assertNotFound();
 
-        $response->assertOk();
-    }
+        $this->post('/register', [
+            'name' => 'Unauthorized Signup',
+            'email' => 'unauthorized@example.com',
+            'password' => 'StrongPass123!',
+            'password_confirmation' => 'StrongPass123!',
+        ])->assertNotFound();
 
-    public function test_new_users_can_register(): void
-    {
-        $response = $this->post(route('register.store'), [
-            'name' => 'John Doe',
-            'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-        ]);
-
-        $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
-
-        $this->assertAuthenticated();
+        $this->assertDatabaseMissing('users', ['email' => 'unauthorized@example.com']);
+        $this->assertSame(0, User::query()->count());
     }
 }

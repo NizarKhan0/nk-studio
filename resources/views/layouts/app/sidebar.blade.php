@@ -3,39 +3,70 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white dark:bg-zinc-800">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+    <body class="min-h-screen bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+        @php
+            $studios = app(\App\Services\FeatureFlagService::class)->allStudios();
+        @endphp
+
+        <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
+                <flux:sidebar.group :heading="__('Workspace')" class="grid">
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                        {{ __('Quick Create') }}
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="rectangle-stack" :href="route('creations.index')" :current="request()->routeIs('creations.*')" wire:navigate>
+                        {{ __('My Creations') }}
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="folder" :href="route('projects.index')" :current="request()->routeIs('projects.*')" wire:navigate>
+                        {{ __('Projects') }}
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="swatch" :href="route('brand-kits.index')" :current="request()->routeIs('brand-kits.*')" wire:navigate>
+                        {{ __('Brand Kits') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
+
+                <flux:sidebar.group :heading="__('AI Studios')" class="grid">
+                    @foreach ($studios as $studioKey => $studio)
+                        @if ($studio['enabled'])
+                            <flux:sidebar.item icon="sparkles" :href="route('studios.show', ['studio' => $studioKey])" wire:navigate>
+                                {{ $studio['name'] }}
+                            </flux:sidebar.item>
+                        @else
+                            <div class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-zinc-400 dark:text-zinc-500" title="{{ $studio['summary'] }}">
+                                <span class="truncate">{{ $studio['name'] }}</span>
+                                <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">{{ $studio['target_wp'] }}</span>
+                            </div>
+                        @endif
+                    @endforeach
+                </flux:sidebar.group>
+
+                @if (auth()->user()->canManageInvitations())
+                    <flux:sidebar.group :heading="__('Access')" class="grid">
+                        <flux:sidebar.item icon="envelope" :href="route('invitations.index')" :current="request()->routeIs('invitations.*')" wire:navigate>
+                            {{ __('Invitations') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />
-
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
-                </flux:sidebar.item>
-            </flux:sidebar.nav>
 
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
         </flux:sidebar>
 
         <!-- Mobile User Menu -->
-        <flux:header class="lg:hidden">
+        <flux:header class="border-b border-zinc-200 bg-white lg:hidden dark:border-zinc-800 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+
+            <span class="ms-2 text-sm font-semibold tracking-tight">{{ config('app.name', 'NK Studio') }}</span>
 
             <flux:spacer />
 

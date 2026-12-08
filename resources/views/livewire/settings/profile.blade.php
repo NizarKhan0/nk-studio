@@ -29,8 +29,9 @@
             </div>
         </form>
 
-        @if ($this->showDeleteUser)
-            <livewire:settings.delete-user-form />
-        @endif
+        <div class="mt-8 rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-400">
+            <p class="font-medium text-zinc-900 dark:text-zinc-100">{{ __('Account retention') }}</p>
+            <p class="mt-1">{{ __('Self-service account deletion is disabled to preserve workspace audit and billing history.') }}</p>
+        </div>
     </x-settings.layout>
 </section>

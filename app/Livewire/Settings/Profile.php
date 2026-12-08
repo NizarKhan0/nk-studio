@@ -79,11 +79,12 @@ class Profile extends Component
         return $user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail();
     }
 
+    /**
+     * Self-deletion is disabled to preserve audit and financial history (BR10 / T03).
+     */
     #[Computed]
     public function showDeleteUser(): bool
     {
-        $user = Auth::user();
-
-        return ! $user instanceof MustVerifyEmail || $user->hasVerifiedEmail();
+        return false;
     }
 }

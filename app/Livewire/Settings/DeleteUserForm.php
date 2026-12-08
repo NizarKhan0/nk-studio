@@ -4,7 +4,6 @@ namespace App\Livewire\Settings;
 
 use App\Concerns\PasswordValidationRules;
 use App\Livewire\Actions\Logout;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class DeleteUserForm extends Component
@@ -14,16 +13,10 @@ class DeleteUserForm extends Component
     public string $password = '';
 
     /**
-     * Delete the currently authenticated user.
+     * Self-deletion is blocked server-side to protect audit and financial history (BR10 / T03).
      */
     public function deleteUser(Logout $logout): void
     {
-        $this->validate([
-            'password' => $this->currentPasswordRules(),
-        ]);
-
-        tap(Auth::user(), $logout(...))->delete();
-
-        $this->redirect('/', navigate: true);
+        abort(403, 'Account self-deletion is disabled to preserve workspace audit and financial history.');
     }
 }

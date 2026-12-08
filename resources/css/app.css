@@ -23,16 +23,26 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
+    --color-accent: #4f46e5;
+    --color-accent-content: #4338ca;
+    --color-accent-foreground: #ffffff;
+
+    --color-nk-surface: #ffffff;
+    --color-nk-muted: #f4f4f5;
+    --color-nk-border: #e4e4e7;
+    --color-nk-accent-soft: #eef2ff;
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: #818cf8;
+        --color-accent-content: #6366f1;
+        --color-accent-foreground: #ffffff;
+
+        --color-nk-surface: #18181b;
+        --color-nk-muted: #27272a;
+        --color-nk-border: #3f3f46;
+        --color-nk-accent-soft: #1e1b4b;
     }
 }
 
